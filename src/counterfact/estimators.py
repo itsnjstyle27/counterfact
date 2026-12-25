@@ -141,8 +141,6 @@ class IPW(Estimator):
     weight at `clip` trades a downward bias for lower variance.
     """
 
-    needs_reward_model = False
-
     def __init__(self, clip: float = np.inf) -> None:
         if not clip > 0:
             raise ValueError("clip must be positive")
@@ -161,7 +159,6 @@ class SNIPW(Estimator):
     """
 
     name = "SNIPW"
-    needs_reward_model = False
 
     def round_terms(self, data: OPEInput) -> np.ndarray:
         return data.weight * data.reward / data.weight.mean()

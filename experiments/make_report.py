@@ -221,10 +221,6 @@ def audit_figure(audit: dict, campaign: str = "men") -> None:
 # --- Synthetic --------------------------------------------------------------------------
 
 
-def _family(name: str) -> str | None:
-    return {"IPW": "IPW", "DM": "DM", "DR": "DR"}.get(name)
-
-
 def synthetic_sample_size(data: dict) -> list[str]:
     rows = data["results"]
     sizes = sorted({r["setting"][1] for r in rows})
@@ -379,21 +375,15 @@ def main() -> None:
 
     main_results = obd_results("main")
     if main_results:
-        md += ["## Open Bandit Dataset", ""] + obd_table(
-            main_results, "Main benchmark (snapshot BTS policy, as in the paper)"
-        )
+        md += ["## Open Bandit Dataset", ""]
+        md += obd_table(main_results, "Main benchmark (snapshot BTS policy, as in the paper)")
         obd_figure(main_results)
-    target = obd_results("target")
-    if target:
-        md += obd_table(
-            target, "Ablation: evaluate BTS as it actually ran (policy replayed from its logged propensities)"
-        )
-    logistic = obd_results("logistic")
-    if logistic:
-        md += obd_table(logistic, "Ablation: logistic reward model instead of the MLP")
-    itemids = obd_results("itemids")
-    if itemids:
-        md += obd_table(itemids, "Ablation: reward model also sees a one-hot item id")
+    for tag, title in (
+        ("target", "Ablation: evaluate BTS as it actually ran (policy replayed from its logged propensities)"),
+        ("logistic", "Ablation: logistic reward model instead of the MLP"),
+        ("itemids", "Ablation: reward model also sees a one-hot item id"),
+    ):
+        md += obd_table(obd_results(tag), title)
 
     audit = _load(RESULTS / "bts_policy_audit.json")
     if audit:

@@ -13,6 +13,7 @@ independently:
 
 from __future__ import annotations
 
+from copy import copy
 from dataclasses import dataclass
 
 import numpy as np
@@ -55,6 +56,11 @@ class SyntheticLog:
         )
 
 
+def _check_epsilon(epsilon: float) -> None:
+    if not 0.0 <= epsilon <= 1.0:
+        raise ValueError("epsilon must be in [0, 1]")
+
+
 class SyntheticBandit:
     """q(x, a) = sigmoid(base + b_a + scale * <x, theta_a>), x ~ N(0, I).
 
@@ -74,8 +80,7 @@ class SyntheticBandit:
         epsilon: float = 0.3,
         seed: int = 0,
     ) -> None:
-        if not 0.0 <= epsilon <= 1.0:
-            raise ValueError("epsilon must be in [0, 1]")
+        _check_epsilon(epsilon)
         rng = np.random.default_rng(seed)
         self.n_actions = n_actions
         self.dim_context = dim_context
@@ -91,10 +96,8 @@ class SyntheticBandit:
 
     def with_epsilon(self, epsilon: float) -> SyntheticBandit:
         """Same environment and logging policy, different evaluation policy."""
-        clone = object.__new__(SyntheticBandit)
-        clone.__dict__.update(self.__dict__)
-        if not 0.0 <= epsilon <= 1.0:
-            raise ValueError("epsilon must be in [0, 1]")
+        _check_epsilon(epsilon)
+        clone = copy(self)
         clone.epsilon = epsilon
         return clone
 

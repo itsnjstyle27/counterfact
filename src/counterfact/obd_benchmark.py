@@ -132,7 +132,7 @@ def run(
         )
         for e in estimators:
             estimates[e.name].append(e.estimate(data))
-        diagnostics.append(diag.as_dict())
+        diagnostics.append(asdict(diag))
         max_weight.append(float(data.weight.max()))
         log(f"  {prepared.task.label} run {r + 1}/{n_runs} ({time.perf_counter() - start:.1f}s) auc {diag.auc:.3f}")
 
