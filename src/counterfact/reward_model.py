@@ -112,7 +112,6 @@ class FitResult:
     model: ClickModel
     train_loss: list[float] = field(default_factory=list)
     val_loss: list[float] = field(default_factory=list)
-    best_epoch: int = 0
 
 
 def _tensors(features: BanditFeatures) -> tuple[torch.Tensor, ...]:
@@ -153,7 +152,7 @@ def fit(features: BanditFeatures, config: RewardModelConfig, seed: int = 0) -> F
 
     result = FitResult(model=model)
     best_state, best_val, stale = None, float("inf"), 0
-    for epoch in range(config.epochs):
+    for _ in range(config.epochs):
         model.train()
         order = train_idx[torch.randperm(len(train_idx), generator=generator)]
         running, seen = 0.0, 0
@@ -171,7 +170,7 @@ def fit(features: BanditFeatures, config: RewardModelConfig, seed: int = 0) -> F
         val = loss_on(val_idx)
         result.val_loss.append(val)
         if val < best_val - 1e-7:
-            best_val, stale, result.best_epoch = val, 0, epoch
+            best_val, stale = val, 0
             best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
         else:
             stale += 1
@@ -203,9 +202,6 @@ class Diagnostics:
     brier: float
     auc: float
     calibration: float  # mean prediction / mean reward; 1.0 is calibrated in the large
-
-    def as_dict(self) -> dict[str, float]:
-        return {"log_loss": self.log_loss, "brier": self.brier, "auc": self.auc, "calibration": self.calibration}
 
 
 def auc_score(y: np.ndarray, score: np.ndarray) -> float:

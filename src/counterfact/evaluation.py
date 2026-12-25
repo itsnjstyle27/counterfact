@@ -52,8 +52,3 @@ def bootstrap_ci(
     alpha = (1.0 - level) / 2.0
     lo, hi = np.quantile(stats, [alpha, 1.0 - alpha])
     return float(lo), float(hi)
-
-
-def evaluate_all(estimators: Sequence[Estimator], data: OPEInput) -> dict[str, float]:
-    """Each estimator's point estimate, skipping those that need a reward model when there is none."""
-    return {e.name: e.estimate(data) for e in estimators if data.has_reward_model or not e.needs_reward_model}
